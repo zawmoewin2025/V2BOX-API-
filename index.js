@@ -76,7 +76,7 @@ app.get("/subscription", async (req, res) => {
     jwt.verify(token, JWT_SECRET);
 
     const url =
-      "https://api.github.com/repos/zawmoewin2025/update/contents/NekoBox.json?ref=main";
+  "https://api.github.com/repos/zawmoewin2025/V2BOX-API-/contents/NekoBox.json?ref=main";
 
     const response = await fetch(url, {
       headers: {
