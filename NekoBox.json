@@ -1,152 +1,218 @@
 {
   "dns": {
-    "fakeip": {
-      "enabled": true,
-      "inet4_range": "198.18.0.0/15",
-      "inet6_range": "fc00::/18"
+    "hosts": {
+      "domain:googleapis.cn": "googleapis.com",
+      "dns.alidns.com": [
+        "223.5.5.5",
+        "223.6.6.6",
+        "2400:3200::1",
+        "2400:3200:baba::1"
+      ],
+      "one.one.one.one": [
+        "1.1.1.1",
+        "1.0.0.1",
+        "2606:4700:4700::1111",
+        "2606:4700:4700::1001"
+      ],
+      "dns.cloudflare.com": [
+        "104.16.132.229",
+        "104.16.133.229",
+        "2606:4700::6810:84e5",
+        "2606:4700::6810:85e5"
+      ],
+      "cloudflare-dns.com": [
+        "104.16.248.249",
+        "104.16.249.249",
+        "2606:4700::6810:f8f9",
+        "2606:4700::6810:f9f9"
+      ],
+      "dot.pub": [
+        "1.12.12.12",
+        "120.53.53.53"
+      ],
+      "dns.google": [
+        "8.8.8.8",
+        "8.8.4.4",
+        "2001:4860:4860::8888",
+        "2001:4860:4860::8844"
+      ],
+      "dns.quad9.net": [
+        "9.9.9.9",
+        "149.112.112.112",
+        "2620:fe::fe",
+        "2620:fe::9"
+      ],
+      "common.dot.dns.yandex.net": [
+        "77.88.8.8",
+        "77.88.8.1",
+        "2a02:6b8::feed:0ff",
+        "2a02:6b8:0:1::feed:0ff"
+      ]
     },
-    "final": "dns-remote",
-    "independent_cache": true,
-    "rules": [
+    "servers": [
+      "1.1.1.1",
       {
-        "domain": [
-          "cav-1.optnl.com",
-          "dns.google"
-        ],
-        "server": "dns-direct"
-      },
-      {
-        "outbound": [
-          "any"
-        ],
-        "server": "dns-direct"
-      },
-      {
-        "disable_cache": true,
-        "inbound": [
-          "tun-in"
-        ],
-        "server": "dns-fake"
+        "address": "223.5.5.5",
+        "domains": [],
+        "skipFallback": true,
+        "tag": "domestic-dns0"
       }
     ],
-    "servers": [
-      {
-        "address": "rcode://success",
-        "tag": "dns-block"
-      },
-      {
-        "address": "local",
-        "detour": "direct",
-        "tag": "dns-local"
-      },
-      {
-        "address": "https://223.5.5.5/dns-query",
-        "address_resolver": "dns-local",
-        "detour": "direct",
-        "strategy": "ipv4_only",
-        "tag": "dns-direct"
-      },
-      {
-        "address": "https://dns.google/dns-query",
-        "address_resolver": "dns-direct",
-        "strategy": "ipv4_only",
-        "tag": "dns-remote"
-      },
-      {
-        "address": "fakeip",
-        "strategy": "ipv4_only",
-        "tag": "dns-fake"
-      }
-    ]
+    "tag": "dns-module"
   },
   "inbounds": [
     {
-      "domain_strategy": "",
-      "endpoint_independent_nat": true,
-      "inet4_address": [
-        "172.19.0.1/28"
-      ],
-      "mtu": 9000,
-      "sniff": true,
-      "sniff_override_destination": false,
-      "stack": "gvisor",
-      "tag": "tun-in",
-      "type": "tun"
+      "listen": "127.0.0.1",
+      "port": 10808,
+      "protocol": "socks",
+      "settings": {
+        "auth": "noauth",
+        "udp": true,
+        "userLevel": 8
+      },
+      "sniffing": {
+        "destOverride": [
+          "http",
+          "tls",
+          "quic"
+        ],
+        "enabled": true,
+        "routeOnly": false
+      },
+      "tag": "socks"
     },
     {
-      "domain_strategy": "",
       "listen": "127.0.0.1",
-      "listen_port": 2080,
-      "sniff": true,
-      "sniff_override_destination": false,
-      "tag": "mixed-in",
-      "type": "mixed"
+      "port": 10809,
+      "protocol": "http",
+      "settings": {
+        "userLevel": 8
+      },
+      "sniffing": {
+        "destOverride": [
+          "http",
+          "tls",
+          "quic"
+        ],
+        "enabled": true,
+        "routeOnly": false
+      },
+      "tag": "http"
     }
   ],
   "log": {
-    "level": "panic"
+    "loglevel": "warning"
   },
   "outbounds": [
     {
-      "domain_strategy": "prefer_ipv4",
-      "flow": "xtls-rprx-vision",
-      "packet_encoding": "",
-      "server": "cav-1.optnl.com",
-      "server_port": 2053,
-      "tls": {
-        "enabled": true,
-        "insecure": false,
-        "reality": {
-          "enabled": true,
-          "public_key": "F79H3Eatu17euTQqrIzJmqo-kftPR8BBN5ays40WpmM",
-          "short_id": "bb84ceedb9"
+      "mux": {
+        "concurrency": -1,
+        "enabled": false
+      },
+      "protocol": "hysteria",
+      "settings": {
+        "address": "66.90.116.144",
+        "port": 443,
+        "version": 2
+      },
+      "streamSettings": {
+        "finalmask": {
+          "quicParams": {}
         },
-        "server_name": "www.cloudflare.com",
-        "utls": {
-          "enabled": true,
-          "fingerprint": "chrome"
+        "hysteriaSettings": {
+          "auth": "ff7af332-575f-4078-b4cc-0c6945a90fa6",
+          "version": 2
+        },
+        "network": "hysteria",
+        "security": "tls",
+        "tlsSettings": {
+          "allowInsecure": false,
+          "alpn": [
+            "h3"
+          ],
+          "serverName": "app.streamru30.net",
+          "show": false
         }
       },
-      "uuid": "ea2c95d0-e1cc-40e1-919f-e277dba007ac",
-      "tag": "proxy",
-      "type": "vless"
+      "tag": "proxy"
     },
     {
-      "tag": "direct",
-      "type": "direct"
+      "protocol": "freedom",
+      "streamSettings": {
+        "network": "tcp",
+        "sockopt": {
+          "domainStrategy": "UseIP"
+        }
+      },
+      "tag": "direct"
     },
     {
-      "tag": "bypass",
-      "type": "direct"
+      "protocol": "blackhole",
+      "settings": {
+        "response": {
+          "type": "http"
+        }
+      },
+      "tag": "block"
     }
   ],
-  "route": {
-    "auto_detect_interface": true,
-    "rule_set": [],
+  "policy": {
+    "levels": {
+      "8": {
+        "connIdle": 300,
+        "downlinkOnly": 1,
+        "handshake": 4,
+        "uplinkOnly": 1
+      }
+    },
+    "system": {
+      "statsOutboundUplink": true,
+      "statsOutboundDownlink": true
+    }
+  },
+  "remarks": "🇸🇬 455555",
+  "routing": {
+    "domainStrategy": "AsIs",
     "rules": [
       {
-        "action": "hijack-dns",
-        "port": [
-          53
-        ]
-      },
-      {
-        "action": "hijack-dns",
-        "protocol": [
-          "dns"
-        ]
-      },
-      {
-        "action": "reject",
-        "ip_cidr": [
-          "224.0.0.0/3",
-          "ff00::/8"
+        "ip": [
+          "8.8.8.8"
         ],
-        "source_ip_cidr": [
-          "224.0.0.0/3",
-          "ff00::/8"
-        ]
+        "outboundTag": "direct",
+        "port": "53",
+        "type": "field"
+      },
+      {
+        "ip": [
+          "1.1.1.1"
+        ],
+        "outboundTag": "proxy",
+        "port": "53",
+        "type": "field"
+      },
+      {
+        "ip": [
+          "223.5.5.5"
+        ],
+        "outboundTag": "direct",
+        "port": "53",
+        "type": "field"
+      },
+      {
+        "inboundTag": [
+          "domestic-dns0"
+        ],
+        "outboundTag": "direct",
+        "type": "field"
+      },
+      {
+        "inboundTag": [
+          "dns-module"
+        ],
+        "outboundTag": "proxy",
+        "type": "field"
       }
     ]
-  }
+  },
+  "stats": {}
 }
