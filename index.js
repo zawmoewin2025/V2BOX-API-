@@ -1,60 +1,6 @@
 
-import express from "express";
-import jwt from "jsonwebtoken";
-
-const app = express();
-
-app.use(express.json({ limit: "1mb" }));
-
-const {
-  LOGIN_USERNAME,
-  LOGIN_PASSWORD,
-  JWT_SECRET
-} = process.env;
-
-const PORT = process.env.PORT || 3000;
-
-app.get("/", (req, res) => {
-  res.json({
-    app: "V2BOX API",
-    status: "online"
-  });
-});
-
-app.post("/login", (req, res) => {
-  if (!LOGIN_USERNAME || !LOGIN_PASSWORD || !JWT_SECRET) {
-    return res.status(500).json({
-      error: "Server secrets are not configured"
-    });
-  }
-
-  const { username, password } = req.body || {};
-
-  if (
-    typeof username !== "string" ||
-    typeof password !== "string" ||
-    username !== LOGIN_USERNAME ||
-    password !== LOGIN_PASSWORD
-  ) {
-    return res.status(401).json({
-      error: "Invalid username or password"
-    });
-  }
-
-  const token = jwt.sign(
-    { username },
-    JWT_SECRET,
-    { expiresIn: "1h" }
-  );
-
-  res.json({
-    success: true,
-    token,
-    expires_in: 3600
-  });
-});
-
-app.get("/subscription", async (req, res) => {
+// Hysteria-only API
+app.get("/hysteria", async (req, res) => {
   try {
     if (!JWT_SECRET) {
       return res.status(500).json({
@@ -76,7 +22,7 @@ app.get("/subscription", async (req, res) => {
     jwt.verify(token, JWT_SECRET);
 
     const url =
-  "https://api.github.com/repos/zawmoewin2025/V2BOX-API-/contents/NekoBox.json?ref=main";
+      "https://api.github.com/repos/zawmoewin2025/V2BOX-API-/contents/NekoBox.json?ref=main";
 
     const response = await fetch(url, {
       headers: {
@@ -108,24 +54,38 @@ app.get("/subscription", async (req, res) => {
 
     const data = JSON.parse(content);
 
-    res.json(data);
+    const configs = (data.outbounds || []).filter(item =>
+      item.protocol === "hysteria" ||
+      item.protocol === "hysteria2" ||
+      item.type === "hysteria" ||
+      item.type === "hysteria2"
+    );
+
+    if (!configs.length) {
+      return res.status(404).json({
+        error: "No Hysteria config found"
+      });
+    }
+
+    return res.json({
+      name: data.remarks || data.name || "Hysteria",
+      configs
+    });
 
   } catch (error) {
-    if (error.name === "TokenExpiredError" ||
-        error.name === "JsonWebTokenError") {
+    if (
+      error.name === "TokenExpiredError" ||
+      error.name === "JsonWebTokenError"
+    ) {
       return res.status(401).json({
         error: "Invalid or expired token"
       });
     }
 
-    console.error("Subscription error:", error.message);
+    console.error("Hysteria API error:", error.message);
 
-    res.status(500).json({
-      error: "Subscription service failed"
+    return res.status(500).json({
+      error: "Hysteria service failed"
     });
   }
-});
-
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`V2BOX API listening on port ${PORT}`);
 });
